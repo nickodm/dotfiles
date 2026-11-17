@@ -92,6 +92,11 @@ local function windowKeys()
     hl.bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = resizeFactor,  y = 0,             relative = true }))
     hl.bind(mainMod .. " + CTRL + K", hl.dsp.window.resize({ x = 0,             y = -resizeFactor, relative = true }))
     hl.bind(mainMod .. " + CTRL + J", hl.dsp.window.resize({ x = 0,             y = resizeFactor,  relative = true }))
+    -- Arrow keys
+    hl.bind(mainMod .. " + CTRL + LEFT", hl.dsp.window.resize({ x = -resizeFactor, y = 0,             relative = true }))
+    hl.bind(mainMod .. " + CTRL + RIGHT", hl.dsp.window.resize({ x = resizeFactor,  y = 0,             relative = true }))
+    hl.bind(mainMod .. " + CTRL + UP", hl.dsp.window.resize({ x = 0,             y = -resizeFactor, relative = true }))
+    hl.bind(mainMod .. " + CTRL + DOWN", hl.dsp.window.resize({ x = 0,             y = resizeFactor,  relative = true }))
 
     local directions = {
         ["H"] = "left",
@@ -103,8 +108,10 @@ local function windowKeys()
     for key, direction in pairs(directions) do
         -- Focus
         hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction }), { release = true })
+        hl.bind(mainMod .. " + " .. direction, hl.dsp.focus({ direction = direction }), { release = true })
         -- Move window
         hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { release = true })
+        hl.bind(mainMod .. " + SHIFT + " .. direction, hl.dsp.window.move({ direction = direction }), { release = true })
     end
 
     local mouseKeys = {
