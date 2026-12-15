@@ -40,20 +40,35 @@ fi
 
 command_exists "oh-my-posh" && export PROMPT="[%n@%m] %~ %# "
 
-omptheme() {
+omp-theme() {
     if ! command_exists "oh-my-posh"; then
         echo "Error: oh-my-posh is not installed." >&2
         return 1
     fi
 
-    local ompconfig="$HOME/.config/oh-my-posh"
-    omptheme="$ompconfig/$1.toml"
-    if [[ ! -f "$omptheme" ]]; then
+    local statefile="${XDG_STATE_HOME:-$HOME/.local/state}/omp-theme.last"
+    local theme="${1:-}"
+
+    if [[ -z "$theme" ]]; then
+        if [[ -r "$statefile" ]]; then
+            local theme="$(cat "$statefile")"
+        else
+            echo "Error: There is not a saved theme." >&2
+            return 1
+        fi
+    fi
+
+    local confdir="${XDG_CONFIG_HOME:-$HOME/.config}/oh-my-posh"
+    local themepath="$confdir/$theme.toml"
+
+    if [[ ! -f "$themepath" ]]; then
         echo "Error: There isn't a theme named like that." >&2
         return 1
     fi
 
-    eval $(oh-my-posh init zsh -c "$omptheme")
+    eval "$(oh-my-posh init zsh -c "$themepath")"
+
+    echo -n "$theme" > "$statefile"
 }
 
 dot-zsh() {
@@ -63,7 +78,7 @@ dot-zsh() {
 # --- INIT ---
 
 if [[ $(tty) == /dev/tty* ]]; then
-    command_exists "oh-my-posh" && omptheme simple
+    # command_exists "oh-my-posh" && omp-theme simple
 
     if command_exists "fastfetch"; then
         fastfetch
@@ -71,7 +86,11 @@ if [[ $(tty) == /dev/tty* ]]; then
         neofetch
     fi
 else
-    command_exists "oh-my-posh" && omptheme main
+    # command_exists "oh-my-posh" && omp-theme main
+fi
+
+if ! omp-theme; then
+    omp-theme main
 fi
 
 if command_exists "pyenv"; then
